@@ -1,7 +1,15 @@
 {
   "name": "aws-snowflake-dev-prod",
-  "targets": ["claude"],
-  "modules": ["aws", "snowflake", "terraform"],
+  "targets": [
+    "claude"
+  ],
+  "modules": [
+    "aws",
+    "snowflake",
+    "dbt",
+    "airflow",
+    "terraform"
+  ],
   "context": [
     "The user is a data engineer with a dev and a prod environment on AWS and Snowflake.",
     "Dev can be changed after asking. Prod is read-only for the agent.",
@@ -14,15 +22,38 @@
   "git": {
     "commits": "deny",
     "push": "deny",
-    "scratch_roots": ["/tmp/"],
+    "scratch_roots": [
+      "/tmp/"
+    ],
     "protected_roots": []
   },
   "aws": {
-    "dev_profiles": ["dev"],
-    "read_only_profiles": ["prod"]
+    "dev_profiles": [
+      "dev"
+    ],
+    "read_only_profiles": [
+      "prod"
+    ]
   },
   "snowflake": {
-    "dev_connections": ["dev_agent"],
-    "read_only_connections": ["prod_agent"]
+    "dev_connections": [
+      "dev_agent"
+    ],
+    "read_only_connections": [
+      "prod_agent"
+    ]
+  },
+  "dbt": {
+    "dev_targets": [
+      "dev"
+    ],
+    "read_only_targets": [
+      "prod"
+    ]
+  },
+  "airflow": {
+    "api_hosts": [
+      "localhost:8080"
+    ]
   }
 }

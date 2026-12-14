@@ -107,6 +107,7 @@ def render_variables(profile: dict, target: str) -> dict[str, str]:
     databricks = profile.get("databricks", {})
     aws = profile.get("aws", {})
     snowflake = profile.get("snowflake", {})
+    dbt = profile.get("dbt", {})
     aws_profiles = aws.get("dev_profiles", []) + aws.get("read_only_profiles", [])
     snowflake_connections = snowflake.get("dev_connections", []) + snowflake.get("read_only_connections", [])
     guards_dir = os.path.join(root, GUARDS_FOLDER)
@@ -122,6 +123,7 @@ def render_variables(profile: dict, target: str) -> dict[str, str]:
         "databricks_profile": first_or(databricks.get("dev_profiles", []), "<profile>"),
         "databricks_target": first_or(databricks.get("dev_targets", []), "<target>"),
         "aws_profile": first_or(aws_profiles, "<profile>"),
+        "dbt_target": first_or(dbt.get("dev_targets", []), "<target>"),
         "snowflake_connection": first_or(snowflake_connections, "<connection>"),
     }
 

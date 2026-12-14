@@ -26,6 +26,8 @@ LAUNCHERS = {
     "su",
     "doas",
 }
+# Programs that commonly run a project tool inside an environment or a container.
+ENVIRONMENT_WRAPPERS = {"uv", "uvx", "poetry", "pipenv", "hatch", "pdm", "docker", "docker-compose", "podman", "astro"}
 SEVERITY = {"deny": 2, "ask": 1}
 
 
@@ -239,6 +241,26 @@ def words(args: list[str], value_flags: set[str]) -> list[str]:
         else:
             result.append(token)
     return result
+
+
+def tool_arguments(argv: list[str], tool: str) -> list[str] | None:
+    """
+    Find a call to ``tool`` in one simple command, directly or behind an environment wrapper such as
+    ``uv run``, ``poetry run`` or ``docker compose exec <service>``.
+
+    :param argv: One simple command, after ``strip_prefix``.
+    :param tool: Executable name, such as ``dbt``.
+    :returns: The arguments after the tool, or ``None`` when the command does not call it.
+    """
+    if not argv:
+        return None
+    program = os.path.basename(argv[0])
+    if program == tool:
+        return argv[1:]
+    if program in ENVIRONMENT_WRAPPERS and tool in argv[1:]:
+        position = argv.index(tool, 1)
+        return argv[position + 1 :]
+    return None
 
 
 def check_indirect(command: str, tool: str, tag: str) -> None:

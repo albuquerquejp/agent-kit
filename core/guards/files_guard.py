@@ -26,6 +26,7 @@ CREDENTIAL_PATHS = (
     ".aws/login",
     ".aws/cli",
     ".snowflake",
+    ".dbt/profiles.yml",
     ".config/gh/hosts.yml",
     ".git-credentials",
     ".netrc",
@@ -33,7 +34,7 @@ CREDENTIAL_PATHS = (
     ".ssh",
 )
 CREDENTIAL_COMMAND_PATTERN = re.compile(
-    r"\.databrickscfg|\.databricks/token-cache|msal_token_cache|\.config/gh/hosts\.yml|\.git-credentials"
+    r"\.dbt/profiles\.yml|\.databrickscfg|\.databricks/token-cache|msal_token_cache|\.config/gh/hosts\.yml|\.git-credentials"
     r"|(?:~|\$HOME|\$\{HOME\}|/home/[^/\s'\"]+|/root)/\.(?:azure|ssh|netrc|pgpass|snowflake)(?:/|\b|$)"
     r"|(?:~|\$HOME|\$\{HOME\}|/home/[^/\s'\"]+|/root)/\.aws/(?:credentials|sso|login|cli)(?:/|\b|$)"
 )

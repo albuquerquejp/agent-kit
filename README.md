@@ -12,7 +12,7 @@ project's machine and are never committed.
 | Layer | Folder | What it holds |
 |---|---|---|
 | Core | `core/` | Rules that apply everywhere (data, changes, credentials, git, code style, security review, reporting), the shared guard code, the git/GitHub and file guards, the PR review skill |
-| Stack modules | `modules/<name>/` | One folder per technology: its skills, its guard with tests, and a short rules section. Today: `databricks`, `azure`, `aws`, `snowflake`, `terraform` |
+| Stack modules | `modules/<name>/` | One folder per technology: its skills, its guard with tests, and a short rules section. Today: `databricks`, `azure`, `aws`, `snowflake`, `dbt`, `airflow`, `terraform` |
 | Profiles | `profiles/` | Templates named by shape, not by client. Copy one to `local/profile.json` and edit |
 | Local | `local/` (git-ignored) | Your filled-in profile for this machine |
 
@@ -71,6 +71,9 @@ Needs only `python3`. Nothing is written outside the agent's configuration folde
 | `aws.dev_profiles` | AWS CLI profile names | Accounts where reads pass and changes follow `policies.changes`. Every other profile, `default` included, is read-only |
 | `aws.read_only_profiles` | AWS CLI profile names | Listed for the docs the agent reads; the guard already treats every non-dev profile as read-only |
 | `snowflake.dev_connections` | snow CLI connection names | Connections where any statement can run; non-reads follow `policies.changes` |
+| `dbt.dev_targets` | dbt target names | Targets where `run`/`build`/`seed`/`snapshot` follow `policies.changes` |
+| `dbt.read_only_targets` | dbt target names | Targets where building is denied. Building with no target or an unknown one is denied too |
+| `airflow.api_hosts` | host[:port] list | Airflow REST API hosts the guard checks `curl`/HTTPie calls for. Default: `localhost:8080` |
 | `snowflake.read_only_connections` | snow CLI connection names | Connections limited to `SELECT`/`WITH`/`SHOW`/`DESCRIBE`/`EXPLAIN`/`LIST`. Any other connection name is denied |
 
 Omitted settings take the strictest value. A profile with an invalid value does not install. If the
@@ -104,6 +107,8 @@ tool names and argument key names only, never values.
 | **Azure** | `list`/`show`/`exists`/`get-*`, Resource Graph, management GETs; storage listing with `--auth-mode login` | downloads, log queries, app settings (`data_access`); every create/update/delete/start/deploy, `az login` (`changes`) | access tokens, Key Vault secret values, storage keys, connection strings, SAS; storage calls without `--auth-mode login` |
 | **AWS** | `describe/get/list/head/lookup`, `s3 ls`, Airflow GETs through MWAA, on any profile | S3 downloads, Athena queries and results, log events, DynamoDB reads, `boto3` scripts (`data_access`); changes on a dev profile (`changes`); logins ask | changes on any non-dev profile; secret values, decrypted parameters, role assumption, access keys, login tokens, presigned URLs, shells into workloads; raw key variables |
 | **Snowflake** | `snow sql -c <known connection>` with `SHOW`/`DESCRIBE`/`EXPLAIN` and metadata `SELECT`s; `snow connection test` | `SELECT` from tables and views, and scripts that connect (`data_access`); DDL and DML on a dev connection (`changes`) | unknown or missing connection; credential and role flags; every other `snow` command; non-reads and `SYSTEM$` calls on a read-only connection; `~/.snowflake`, key files, secret variables |
+| **dbt** | `parse`, `ls`, `deps`, `debug`; `compile` and `docs generate` on a known target | `show`, `test` and `source freshness` (`data_access`; ask on a read-only target); `run`, `build`, `seed`, `snapshot`, `run-operation` on a dev target (`changes`) | building on a read-only target, an unknown target or no target; `DBT_ENV_SECRET_*` variables; `~/.dbt/profiles.yml` |
+| **Airflow** | listing DAGs, runs, tasks, import errors, pools, variable names; API GETs; `astro dev parse/pytest` | task logs and XCom (`data_access`); trigger, pause, clear, backfill, `dags test`/`tasks test`, starting services, `astro deploy`, non-GET API calls (`changes`); inline `AIRFLOW_CONN_*` values ask | reading connections, variable values and the configuration, by CLI or API |
 | **Terraform / OpenTofu** | `validate`, `fmt -check`, `providers`, `state list` | `apply`, `destroy`, `import`, state changes (`changes`); `init`, `plan`, `output`, `show` ask | `-auto-approve` |
 
 ## Growing the kit
@@ -111,7 +116,7 @@ tool names and argument key names only, never values.
 **A correction that applies everywhere** (style, git, reporting): edit `core/instructions/rules.md` or
 `core/rules/`. **A fact about one project**: it goes in that machine's project notes, not here.
 
-**A new stack module** (for example `dbt`, `airflow`, `gcp`), when a project first needs it:
+**A new stack module** (for example `gcp`, `bigquery`, `kubernetes`), when a project first needs it:
 
 ```
 modules/<name>/
@@ -133,7 +138,7 @@ modules/<name>/
 
 ```
 <!-- if data_access=never -->  ...  <!-- else -->  ...  <!-- end -->
-{{databricks_profile}}  {{databricks_target}}  {{aws_profile}}  {{snowflake_connection}}
+{{databricks_profile}}  {{databricks_target}}  {{aws_profile}}  {{snowflake_connection}}  {{dbt_target}}
 {{guards_dir}}  {{notes_file}}
 ```
 
@@ -163,6 +168,10 @@ and runs the guard tests on each push.
   them; in Copilot CLI autopilot mode an "ask" becomes a denial. The guards check any tool call that
   carries a `command`, whatever the tool is called. Of MCP tools, only an AWS MCP server's CLI and
   script tools are checked.
+- **Wrappers are recognised by name.** The dbt and Airflow guards see their tool behind `uv run`,
+  `poetry run`, `docker compose exec` and `astro dev run`. A Makefile target or a shell script that calls
+  them is not followed. dbt's `--profiles-dir` and `--profile` are not restricted, so a target name is
+  only as trustworthy as the profiles file it resolves in.
 - **Snowflake metadata detection is textual.** Under `data_access: never` a `SELECT` passes only when
   every source it names is `INFORMATION_SCHEMA`, a `SNOWFLAKE` usage schema or its own CTE. A view
   with a misleading name would fool it, and query history can show literal values from predicates.

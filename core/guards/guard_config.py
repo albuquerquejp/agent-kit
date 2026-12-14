@@ -37,6 +37,10 @@ DEFAULTS = {
         "dev_connections": [],
         "read_only_connections": [],
     },
+    "dbt": {
+        "dev_targets": [],
+        "read_only_targets": [],
+    },
 }
 ALLOWED_VALUES = {
     ("policies", "data_access"): {"never", "allowed"},
