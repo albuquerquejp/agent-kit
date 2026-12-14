@@ -1,0 +1,26 @@
+{
+  "name": "databricks-azure-restricted",
+  "targets": ["copilot"],
+  "modules": ["databricks", "azure", "terraform"],
+  "context": [
+    "The user is a data engineer on an external team, with least-privilege access to the dev environment only.",
+    "The stack is Azure + Databricks, with a dev and a prod environment. The data can contain PHI (protected health information).",
+    "The machine is Ubuntu on WSL2 (Windows). The databricks, az and gh CLIs are installed and logged in."
+  ],
+  "policies": {
+    "data_access": "never",
+    "changes": "ask"
+  },
+  "git": {
+    "commits": "deny",
+    "push": "deny",
+    "scratch_roots": ["/tmp/"],
+    "protected_roots": []
+  },
+  "databricks": {
+    "dev_profiles": ["dev"],
+    "dev_targets": ["dev"],
+    "read_only_profiles": [],
+    "read_only_targets": []
+  }
+}

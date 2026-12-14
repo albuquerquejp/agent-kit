@@ -1,0 +1,28 @@
+{
+  "name": "aws-snowflake-dev-prod",
+  "targets": ["claude"],
+  "modules": ["aws", "snowflake", "terraform"],
+  "context": [
+    "The user is a data engineer with a dev and a prod environment on AWS and Snowflake.",
+    "Dev can be changed after asking. Prod is read-only for the agent.",
+    "Infrastructure and grants are managed as code; they are never changed by hand."
+  ],
+  "policies": {
+    "data_access": "allowed",
+    "changes": "ask"
+  },
+  "git": {
+    "commits": "deny",
+    "push": "deny",
+    "scratch_roots": ["/tmp/"],
+    "protected_roots": []
+  },
+  "aws": {
+    "dev_profiles": ["dev"],
+    "read_only_profiles": ["prod"]
+  },
+  "snowflake": {
+    "dev_connections": ["dev_agent"],
+    "read_only_connections": ["prod_agent"]
+  }
+}

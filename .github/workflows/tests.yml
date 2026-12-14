@@ -1,0 +1,20 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install every profile into a scratch folder and run the guard tests
+        run: |
+          for profile in profiles/*.json; do
+            for target in copilot claude; do
+              export COPILOT_HOME="$RUNNER_TEMP/$(basename "$profile" .json)/copilot"
+              export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/$(basename "$profile" .json)/claude"
+              ./install.sh --profile "$profile" --target "$target"
+            done
+          done
