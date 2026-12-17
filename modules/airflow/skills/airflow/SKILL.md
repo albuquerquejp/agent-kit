@@ -38,7 +38,7 @@ guard only recognises API calls to the hosts configured for this project.
 and the API paths `/connections`, `/variables` and `/config`: they return passwords, tokens and keys.
 Rendered templates can show a variable's value too; do not copy it.
 
-<!-- if data_access=never -->
+<!-- if data_access=never|ask -->
 ## Task logs and XCom are data
 
 Operators log row values, and XCom carries results between tasks. The guard asks the user before

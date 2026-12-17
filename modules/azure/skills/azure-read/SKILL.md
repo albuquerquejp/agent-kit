@@ -44,7 +44,7 @@ az graph query -q "Resources | where type =~ 'microsoft.storage/storageaccounts'
 - Call `az` directly, not through `bash -c`, `eval`, `$(...)`, `xargs` or `sudo`.
 - Unsure of a command: `az <group> --help`. Installing an extension is a change.
 
-<!-- if data_access=never -->
+<!-- if data_access=never|ask -->
 ## What asks the user first (data)
 
 `az storage blob|file|fs file download`, `download-batch`, `storage blob query`, `azcopy`,

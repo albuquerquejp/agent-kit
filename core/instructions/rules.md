@@ -30,7 +30,11 @@ When you need to understand the data, do this instead:
 
 Never run code that connects to the data platform or to storage yourself, because its output comes
 back to you. You may run code that uses only local engines with synthetic data you generated.
-<!-- else -->
+<!-- end -->
+<!-- if data_access=ask -->
+Use metadata freely. For a Databricks SQL read, follow the Databricks approval instructions. For other data reads, prepare code for the user to run outside the chat.
+<!-- end -->
+<!-- if data_access=allowed -->
 ## Data: read with care
 
 You may read data in this project. Keep reads small and cheap: look at metadata first, filter on

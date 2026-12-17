@@ -35,7 +35,7 @@ snow connection test -c {{snowflake_connection}}
 - An `&` in the SQL is treated as a template variable by the CLI; add `--enable-templating NONE`.
 - To check that SQL compiles without running it: `EXPLAIN USING TEXT <query>`.
 
-<!-- if data_access=never -->
+<!-- if data_access=never|ask -->
 ## Metadata only
 
 You may run statements that return metadata:
@@ -95,7 +95,7 @@ Inside the script, `snowflake.connector.connect()` or `Session.builder.create()`
 arguments picks up that connection. Passing any argument, even `session_parameters`, drops the named
 connection. Such sessions may not carry the connection's query tag, so report their query ids.
 
-<!-- if data_access=never -->
+<!-- if data_access=never|ask -->
 The guard asks the user before any script that connects to Snowflake, because its output comes back
 to you. Write the script; the user runs it.
 <!-- else -->

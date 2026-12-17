@@ -5,6 +5,6 @@
   real) follow the rule for changes.
 - Connections, variable values and the configuration hold secrets: reading them is denied. Never put a
   credential in DAG code or on a command line.
-<!-- if data_access=never -->
+<!-- if data_access=never|ask -->
 - Task logs and XCom values are data.
 <!-- end -->

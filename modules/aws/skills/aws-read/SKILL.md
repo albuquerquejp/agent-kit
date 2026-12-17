@@ -41,7 +41,7 @@ aws mwaa invoke-rest-api --name <environment> --method GET --path /dags/<dag_id>
 - Some read calls return configuration that holds secrets (Lambda and ECS environment variables).
   Do not echo those values into answers or files.
 
-<!-- if data_access=never -->
+<!-- if data_access=never|ask -->
 ## What asks the user first (data)
 
 - `aws s3 cp` / `sync` from a bucket to a local path, `s3api get-object`, `select-object-content`

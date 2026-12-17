@@ -25,7 +25,7 @@ TARGETS = ("copilot", "claude")
 RENDERED_EXTENSIONS = (".md", ".py")
 CONDITION_KEYS = ("target", "data_access", "changes", "commits", "push")
 
-IF_PATTERN = re.compile(r"^\s*<!-- if (\w+)=([\w-]+) -->\s*$")
+IF_PATTERN = re.compile(r"^\s*<!-- if (\w+)=([\w-]+(?:\|[\w-]+)*) -->\s*$")
 ELSE_PATTERN = re.compile(r"^\s*<!-- else -->\s*$")
 END_PATTERN = re.compile(r"^\s*<!-- end -->\s*$")
 PLACEHOLDER_PATTERN = re.compile(r"\{\{(\w+)\}\}")
@@ -146,7 +146,7 @@ def apply_conditions(text: str, variables: dict[str, str], source: str) -> str:
             if inside or key not in CONDITION_KEYS:
                 raise InstallError(f"{source}:{number}: nested block or unknown condition key `{key}`")
             inside = True
-            keeping = variables[key] == if_match.group(2)
+            keeping = variables[key] in if_match.group(2).split("|")
         elif ELSE_PATTERN.match(line):
             if not inside:
                 raise InstallError(f"{source}:{number}: `else` outside a block")

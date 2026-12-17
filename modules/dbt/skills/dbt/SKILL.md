@@ -39,7 +39,7 @@ dbt compile --select <model> --target {{dbt_target}}   # the SQL that would run,
 - A macro that runs a query at compile time (`run_query`, `dbt_utils.get_column_values`) puts values
   from the warehouse into the compiled SQL. Treat that SQL like data.
 
-<!-- if data_access=never -->
+<!-- if data_access=never|ask -->
 ## Tests, previews and results are the user's to run
 
 `dbt show` prints rows. `dbt test` and `dbt source freshness` run queries on the data and can store or

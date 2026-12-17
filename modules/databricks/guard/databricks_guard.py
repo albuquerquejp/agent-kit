@@ -156,6 +156,14 @@ def check_api(method: str, path: str, scope: str) -> None:
     if API_SECRET_PATTERN.search(path):
         raise Decision("deny", f"[{TAG}] {description} reads or mints a credential.")
     is_data = API_DATA_PATTERN.search(path) is not None
+    if is_data and guard_config.section("policies")["data_access"] == "ask":
+        if method not in {"get", "head"}:
+            decision = change_decision(scope, description)
+            if decision.decision == "deny":
+                raise decision
+        if re.fullmatch(r"/api/2[.]0/sql/statements(?:/[^?#]*)?", path):
+            raise Decision("ask", f"[{TAG}] Review the statement, target and expected output. "
+                           "Approving this call can send query results to the model.")
     if is_data and guard_config.data_is_off_limits():
         raise Decision("ask", f"[{TAG}] {description} returns data or query text. {DATA_NOTE}")
     if method in {"get", "head"}:
@@ -205,6 +213,8 @@ def check_databricks(args: list[str], assignments: dict[str, str]) -> None:
         check_api(verb.lower(), path, scope)
         return
     if group in DATA_QUERY_GROUPS or (group, verb) in DATA_QUERY_COMMANDS:
+        if guard_config.section("policies")["data_access"] == "ask":
+            raise change_decision(scope, description)
         if data_off_limits:
             raise Decision("ask", f"[{TAG}] {description} reads data. {DATA_NOTE}")
         raise change_decision(scope, description)

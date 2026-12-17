@@ -4,6 +4,6 @@
   the rules on changes.
 - Storage commands need `--auth-mode login`. Keys, SAS, connection strings and access tokens are
   denied.
-<!-- if data_access=never -->
+<!-- if data_access=never|ask -->
 - Blob and file downloads, log queries and app settings are data.
 <!-- end -->

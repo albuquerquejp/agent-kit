@@ -5,7 +5,7 @@
   profile, `default` included, is read-only for you.
 - Secrets Manager values, decrypted parameters, role assumption, access keys, login tokens and shells
   into workloads are denied.
-<!-- if data_access=never -->
+<!-- if data_access=never|ask -->
 - S3 downloads, Athena queries and their results, log events and DynamoDB reads are data. So is any
   `boto3` script: its output comes back to you.
 <!-- end -->

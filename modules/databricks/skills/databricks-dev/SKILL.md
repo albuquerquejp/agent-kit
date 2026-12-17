@@ -60,7 +60,11 @@ look". If you need what they would show, follow the handoff in the `databricks-l
   serving endpoint invocations, Genie
 - any SQL: there is no agent-run SQL here, not even `DESCRIBE HISTORY` (its operation parameters can
   quote predicate values). Table metadata comes from `tables get`.
-<!-- else -->
+<!-- end -->
+<!-- if data_access=ask -->
+For exploratory reads, follow the Databricks CLI statement approval instructions in the working rules. Prepare other data-access code for the user to run.
+<!-- end -->
+<!-- if data_access=allowed -->
 ## Reading data
 
 Data reads are allowed in this project: `fs cat`, `files download`, `jobs get-run-output`, notebook

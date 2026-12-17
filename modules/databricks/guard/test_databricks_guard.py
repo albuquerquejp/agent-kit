@@ -114,6 +114,20 @@ class CommandTests(unittest.TestCase):
         use_config(GUARDS, databricks=WORKSPACES)
         assert_cases(self, READ_ONLY_CASES)
 
+    def test_reviewed_statements(self) -> None:
+        use_config(GUARDS, databricks=WORKSPACES, policies={"data_access": "ask"})
+        submit = "databricks api post /api/2.0/sql/statements --json @q.json"
+        assert_cases(self, [
+            (f"{submit} --profile dev", "ask"),
+            (f"{submit} --profile prod-ro", "deny"),
+            (f"{submit} --profile unknown", "deny"),
+            ("databricks api get /api/2.0/sql/statements/abc --profile dev", "ask"),
+            ("databricks tables get main.s.t --profile dev", "pass"),
+            ("databricks fs cat dbfs:/x --profile dev", "ask"),
+        ])
+        use_config(GUARDS, databricks=WORKSPACES, policies={"data_access": "ask", "changes": "deny"})
+        self.assertEqual(shell_outcome(f"{submit} --profile dev"), "deny")
+
     def test_data_allowed_policy(self) -> None:
         use_config(GUARDS, databricks=WORKSPACES, policies={"data_access": "allowed"})
         assert_cases(self, DATA_ALLOWED_CASES)

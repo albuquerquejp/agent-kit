@@ -52,7 +52,11 @@ The user's output must stay out of your context. Tell the user this once per ses
 - Run scripts in a **separate terminal**, not through the agent, not with the chat's `!` shell
   shortcut, and without attaching the terminal output or selection to the chat.
 - Do not keep a data file or an output cell open and attached as chat context.
-<!-- else -->
+<!-- end -->
+<!-- if data_access=ask -->
+For exploratory reads, follow the Databricks CLI statement approval instructions in the working rules. Prepare other data-access code for the user to run.
+<!-- end -->
+<!-- if data_access=allowed -->
 Data reads are allowed in this project, so you may run diagnostic code yourself through Databricks
 Connect. Keep to these rules:
 

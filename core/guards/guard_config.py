@@ -43,7 +43,7 @@ DEFAULTS = {
     },
 }
 ALLOWED_VALUES = {
-    ("policies", "data_access"): {"never", "allowed"},
+    ("policies", "data_access"): {"never", "ask", "allowed"},
     ("policies", "changes"): {"ask", "deny"},
     ("git", "commits"): {"deny", "ask", "allow"},
     ("git", "push"): {"deny", "ask", "allow"},
@@ -129,9 +129,9 @@ def section(name: str) -> dict:
 
 def data_is_off_limits() -> bool:
     """
-    Tell whether the agent must not read data (the ``data_access: never`` policy).
+    Return whether data access requires the restricted guard checks.
     """
-    return section("policies")["data_access"] == "never"
+    return section("policies")["data_access"] != "allowed"
 
 
 def change_decision() -> str:

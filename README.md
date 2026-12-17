@@ -58,6 +58,7 @@ Needs only `python3`. Nothing is written outside the agent's configuration folde
 | Setting | Values | Effect |
 |---|---|---|
 | `policies.data_access` | `never` | The agent reads metadata only. Data reads, data files, notebooks with outputs and code that connects to the data platform ask you first, with a warning. The rules tell the agent to write code for you to run |
+| | `ask` | The agent may propose a read-only Databricks SQL statement on a dev profile. Review the SQL, profile, warehouse and expected output. Submission and separate result fetches each need approval. Other data reads retain the restricted workflow. Use Interactive mode in Copilot CLI. |
 | | `allowed` | Data reads pass; the rules ask for small, cheap reads |
 | `policies.changes` | `ask` | Every create, change, start, run or deploy asks you, one action at a time |
 | | `deny` | The agent makes no changes; it hands you the command |
@@ -142,7 +143,7 @@ modules/<name>/
 {{guards_dir}}  {{notes_file}}
 ```
 
-Keys for `if`: `target`, `data_access`, `changes`, `commits`, `push`. Blocks do not nest. An unknown
+Keys for `if`: `target`, `data_access`, `changes`, `commits`, `push`. A condition can match several values, e.g. `data_access=never|ask`. Blocks do not nest. An unknown
 key or placeholder stops the install.
 
 **Tests.** `.github/workflows/tests.yml` installs every profile for both targets into a scratch folder
